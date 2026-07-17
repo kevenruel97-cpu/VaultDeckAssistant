@@ -1,0 +1,76 @@
+buildscript {
+    repositories {
+        maven { url = 'https://maven.minecraftforge.net' }
+        mavenCentral()
+    }
+    dependencies {
+        classpath group: 'net.minecraftforge.gradle', name: 'ForgeGradle', version: '5.1.+'
+    }
+}
+
+apply plugin: 'net.minecraftforge.gradle'
+apply plugin: 'eclipse'
+apply plugin: 'maven-publish'
+
+version = '0.1.0'
+group = 'com.vaultdeckassistant'
+archivesBaseName = 'vaultdeckassistant'
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(17)
+
+minecraft {
+    mappings channel: 'official', version: '1.18.2'
+    runs {
+        client {
+            workingDirectory project.file('run')
+            property 'forge.logging.markers', 'REGISTRIES'
+            property 'forge.logging.level.net.minecraft', 'debug'
+            property 'forge.logging.level.net.minecraftforge', 'debug'
+            property 'forge.logging.level.com.vaultdeckassistant', 'debug'
+            args '--username=Developer'
+            mods {
+                vaultdeckassistant {
+                    source sourceSets.main
+                }
+            }
+        }
+        server {
+            workingDirectory project.file('run/server')
+            property 'forge.logging.markers', 'REGISTRIES'
+            property 'forge.logging.level.net.minecraft', 'debug'
+            property 'forge.logging.level.net.minecraftforge', 'debug'
+            args 'nogui'
+            mods {
+                vaultdeckassistant {
+                    source sourceSets.main
+                }
+            }
+        }
+    }
+}
+
+sourceSets.main.resources { srcDir 'src/main/resources' }
+
+repositories {
+    mavenCentral()
+    maven { url = 'https://maven.minecraftforge.net' }
+    flatDir { dirs 'libs' }
+}
+
+dependencies {
+    minecraft 'net.minecraftforge:forge:1.18.2-40.3.11'
+}
+
+jar {
+    manifest {
+        attributes([
+            'Specification-Title'     : 'Vault Deck Assistant',
+            'Specification-Vendor'    : 'VaultDeckAssistant Contributors',
+            'Specification-Version'   : '1',
+            'Implementation-Title'    : project.name,
+            'Implementation-Version'  : project.jar.archiveVersion,
+            'Implementation-Vendor'   : 'VaultDeckAssistant Contributors',
+            'Implementation-Timestamp': new Date().format("yyyy-MM-dd'T'HH:mm:ssZ")
+        ])
+    }
+}
